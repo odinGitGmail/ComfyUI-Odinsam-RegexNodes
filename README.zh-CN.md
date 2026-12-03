@@ -19,6 +19,9 @@
     正则表达式 (OdinSam)<br>
     <b>分类：</b> <code>OdinSam/Regex</code>
   </p>
+  <p>
+    <img src="docs/images/node.png" alt="正则表达式节点，默认提取" width="420">
+  </p>
 </div>
 
 ## 模式

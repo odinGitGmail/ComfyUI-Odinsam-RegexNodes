@@ -19,6 +19,9 @@
     正则表达式 (OdinSam)<br>
     <b>Category:</b> <code>OdinSam/Regex</code>
   </p>
+  <p>
+    <img src="docs/images/node.png" alt="Regex node in the default extract mode" width="420">
+  </p>
 </div>
 
 中文说明见 [README.zh-CN.md](README.zh-CN.md)。
