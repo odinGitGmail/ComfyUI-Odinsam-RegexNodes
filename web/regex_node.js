@@ -1,9 +1,10 @@
 /**
  * 输出口随「模式」切换：
- * - 匹配 → 两个布尔口：真、假
- * - 提取 → STRING（字符串列表，后端按列表展开）
- * - 替换 → STRING（字符串）
- * 「替换内容」和「次数」只在模式为替换时出现，由本脚本隐藏。
+ * - 是否匹配 → 两个布尔口：真、假
+ * - 提取整段 / 按组提取 → STRING（字符串列表，后端按列表展开）
+ * - 替换文本 → STRING（字符串）
+ * 「替换内容」和「次数」只在模式为替换文本时出现，由本脚本隐藏。
+ * 旧图里的「提取 / 匹配 / 替换」在加载时改写成新文案。
  * Vue 界面不认控件 hidden，所以同时收起 KIT 套出来的壳。
  */
 import { app } from "../../scripts/app.js";
@@ -13,12 +14,20 @@ const MODE_WIDGET = "模式";
 const REPLACE_ONLY = ["替换内容", "count"];
 
 const OUTPUTS = {
-    匹配: [
+    提取整段: [{ name: "texts", label: "字符串列表", type: "STRING" }],
+    按组提取: [{ name: "texts", label: "字符串列表", type: "STRING" }],
+    是否匹配: [
         { name: "yes", label: "真", type: "BOOLEAN" },
         { name: "no", label: "假", type: "BOOLEAN" },
     ],
-    提取: [{ name: "texts", label: "字符串列表", type: "STRING" }],
-    替换: [{ name: "text", label: "字符串", type: "STRING" }],
+    替换文本: [{ name: "text", label: "字符串", type: "STRING" }],
+};
+
+/** 已保存工作流里的旧模式值。 */
+const LEGACY_MODE = {
+    提取: "提取整段",
+    匹配: "是否匹配",
+    替换: "替换文本",
 };
 
 /**
@@ -75,11 +84,24 @@ function setWidgetShown(node, name, shown) {
 }
 
 /**
+ * 读当前模式，并把旧文案改写成新的四条。
+ * @param {object} node
+ * @returns {string}
+ */
+function currentMode(node) {
+    const widget = findWidget(node, MODE_WIDGET);
+    const raw = widget?.value || "提取整段";
+    const next = LEGACY_MODE[raw] || raw;
+    if (widget && next !== raw) widget.value = next;
+    return next;
+}
+
+/**
  * @param {object} node
  */
 function syncReplaceFields(node) {
-    const mode = findWidget(node, MODE_WIDGET)?.value || "提取";
-    const shown = mode === "替换";
+    const mode = currentMode(node);
+    const shown = mode === "替换文本";
     for (const name of REPLACE_ONLY) {
         setWidgetShown(node, name, shown);
     }
@@ -155,8 +177,8 @@ function syncOutput(node) {
     const typeName = node?.comfyClass || node?.type;
     if (typeName !== NODE_TYPE) return;
 
-    const mode = findWidget(node, MODE_WIDGET)?.value || "提取";
-    const specs = OUTPUTS[mode] || OUTPUTS["提取"];
+    const mode = currentMode(node);
+    const specs = OUTPUTS[mode] || OUTPUTS["提取整段"];
     if (!node.outputs) node.outputs = [];
 
     while (node.outputs.length > specs.length) {
